@@ -42,7 +42,7 @@ Command::CommandPipePosition Command::commandPipePosition(const std::string& cmd
 	return CommandPipePosition::None;
 }
 
-std::shared_ptr<Command> Command::createCommand(std::vector<std::string>tokens, std::vector<Tokenizer::TokenType>& vt,
+std::shared_ptr<Command> Command::createCommand(const std::vector<std::string>& tokens, std::vector<Tokenizer::TokenType>& vt,
 	bool hasPipeReader, bool hasPipeWriter)
 {
 	if (tokens.size() == 0)
@@ -69,37 +69,24 @@ std::shared_ptr<Command> Command::createCommand(std::vector<std::string>tokens, 
 
 	if (tokens[0] == "touch")
 	{
-		std::ifstream file(tokens[1]);
-
-		if (file.is_open())
-		{
-			file.close();
+		if (Utility::fileExists(tokens[1]))
 			throw FileAlreadyExistsException(tokens[1]);
-		}
 
 		return std::make_shared<TouchCmd>(Reader::createReader("\"" + tokens[1] + "\""));
 	}
 
 	if (tokens[0] == "truncate")
 	{
-		std::ifstream file(tokens[1]);
-
-		if (!file.is_open())
-		{
+		if (!Utility::fileExists(tokens[1]))
 			throw FileNotFoundException(tokens[1]);
-		}
 
 		return std::make_shared<TruncateCmd>(Reader::createReader("\"" + tokens[1] + "\""));
 	}
 
 	if (tokens[0] == "rm")
 	{
-		std::ifstream file(tokens[1]);
-
-		if (!file.is_open())
-		{
+		if (!Utility::fileExists(tokens[1]))
 			throw FileNotFoundException(tokens[1]);
-		}
 
 		return std::make_shared<RmCmd>(Reader::createReader("\"" + tokens[1] + "\""));
 	}
@@ -142,7 +129,8 @@ std::shared_ptr<Command> Command::createCommand(std::vector<std::string>tokens, 
 
 	if (tokens[0] == "head")
 	{
-		if (tokens[1][0] != '-' || tokens[1][1] != 'n' || tokens[1].size() < 3 || tokens[1].size() > 6 || !Utility::isInteger(tokens[1].substr(2)))
+		if (tokens[1][0] != '-' || tokens[1][1] != 'n' || tokens[1].size() < 3
+			|| tokens[1].size() > 6 || !Utility::isInteger(tokens[1].substr(2)))
 			throw InvalidArgumentException();
 
 		if (readerIndex == -1 && tokens.size() > 2 && writerIndex != 2)
@@ -270,9 +258,7 @@ std::string RmCmd::executeCommand(std::string input) const
 	int status = Utility::deleteFile(input);
 
 	if (status)
-	{
-		throw FileNotFoundException(input);
-	}
+		throw FileCantBeDeletedException(input);
 
 	return "";
 }

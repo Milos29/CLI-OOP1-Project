@@ -17,7 +17,7 @@ Tokenizer::TokenType operator|(Tokenizer::TokenType a, Tokenizer::TokenType b)
 }
 
 // Splits string if it encounters delimiters(' ' or '\t')
-std::vector<std::vector<std::string>> Tokenizer::tokenize(const std::string input)
+std::vector<std::vector<std::string>> Tokenizer::tokenize(const std::string& input)
 {
     std::vector<std::string> pipes = extractPipeSegments(input);
     std::vector<std::vector<std::string>> tokens(pipes.size());
@@ -74,7 +74,7 @@ std::vector<std::vector<std::string>> Tokenizer::tokenize(const std::string inpu
     return tokens;
 }
 
-Tokenizer::TokenType Tokenizer::tokenType(const std::string s)
+Tokenizer::TokenType Tokenizer::tokenType(const std::string& s)
 {
     if (s.size() == 0)
         return TokenType::EmptyStr;
@@ -94,7 +94,7 @@ Tokenizer::TokenType Tokenizer::tokenType(const std::string s)
     return TokenType::Str;
 }
 
-std::vector<Tokenizer::TokenType> Tokenizer::tokenTypes(std::vector<std::string> v)
+std::vector<Tokenizer::TokenType> Tokenizer::tokenTypes(const std::vector<std::string>& v)
 {
     std::vector<Tokenizer::TokenType>tokenTypes(v.size());
     
@@ -105,7 +105,7 @@ std::vector<Tokenizer::TokenType> Tokenizer::tokenTypes(std::vector<std::string>
 }
 
 // Finds out if given string can be equal to vector of token types
-bool Tokenizer::equals(const std::vector<Tokenizer::TokenType>& v, const std::string s)
+bool Tokenizer::equals(const std::vector<Tokenizer::TokenType>& v, const std::string& s)
 {
     if (!isTokenTypeVector(s)||numberOfTokens(s)!=v.size())
         return false;
@@ -146,7 +146,7 @@ bool Tokenizer::equals(const std::vector<Tokenizer::TokenType>& v, const std::st
     return true;
 }
 
-int Tokenizer::equalsTo(const std::vector<Tokenizer::TokenType>& vt, std::vector<std::string> vs)
+int Tokenizer::equalsTo(const std::vector<Tokenizer::TokenType>& vt, const std::vector<std::string>& vs)
 {
     for (int i = 0; i < vs.size(); i++)
     {
@@ -157,7 +157,7 @@ int Tokenizer::equalsTo(const std::vector<Tokenizer::TokenType>& vt, std::vector
     return -1;
 }
 
-bool Tokenizer::equals(const std::vector<Tokenizer::TokenType>& vt, std::vector<std::string> vs)
+bool Tokenizer::equals(const std::vector<Tokenizer::TokenType>& vt, const std::vector<std::string>& vs)
 {
     return equalsTo(vt, vs) != -1;
 }
@@ -178,7 +178,7 @@ bool Tokenizer::hasTokenType(const std::vector<Tokenizer::TokenType>& v, Tokeniz
     return indexOfTokenType(v, t) != -1;
 }
 
-int Tokenizer::numberOfTok(std::string s)
+int Tokenizer::numberOfTok(const std::string& s)
 {
     if (!isTokenTypeVector(s))
         return -1;
@@ -187,7 +187,7 @@ int Tokenizer::numberOfTok(std::string s)
 }
 
 // Finds out if given string can be compared to vector of token types
-bool Tokenizer::isTokenTypeVector(std::string s)
+bool Tokenizer::isTokenTypeVector(const std::string& s)
 {
     if (s.size() == 0 || s[0] == ']')
         return false;
@@ -246,7 +246,7 @@ Tokenizer::TokenType Tokenizer::convert(char c)
 }
 
 // Assumes s is tokenType vector
-int Tokenizer::numberOfTokens(std::string s)
+int Tokenizer::numberOfTokens(const std::string& s)
 {
     int n = 0;
     bool isBracketOpen = false;

@@ -13,7 +13,7 @@
 class Parser
 {
 public:
-	static std::vector<std::vector<Tokenizer::TokenType>> checkSyntax(std::vector<std::vector<std::string>> tokens);
+	static std::vector<std::vector<Tokenizer::TokenType>> checkSyntax(const std::vector<std::vector<std::string>>& tokens);
 };
 
 

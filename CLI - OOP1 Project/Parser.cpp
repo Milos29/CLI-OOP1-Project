@@ -7,7 +7,7 @@
 typedef std::vector<std::string> vecStr;
 
 
-std::vector<std::vector<Tokenizer::TokenType>> Parser::checkSyntax(std::vector<std::vector<std::string>> tokens)
+std::vector<std::vector<Tokenizer::TokenType>> Parser::checkSyntax(const std::vector<std::vector<std::string>>& tokens)
 {
 	if (tokens.size() == 0)
 		throw NoInputException();
@@ -35,7 +35,7 @@ std::vector<std::vector<Tokenizer::TokenType>> Parser::checkSyntax(std::vector<s
 		if (cmdPipePosition == Command::CommandPipePosition::Last && i != tokens.size() - 1)
 			throw CommandPipePositionException();
 
-		const std::vector<Tokenizer::TokenType>v = Tokenizer::tokenTypes(tokens[i]);
+		std::vector<Tokenizer::TokenType>v = Tokenizer::tokenTypes(tokens[i]);
 		vvt[i] = v;
 
 		if (i != 0 && Tokenizer::hasTokenType(v, Tokenizer::TokenType::IStream))

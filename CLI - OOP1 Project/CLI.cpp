@@ -45,12 +45,12 @@ CLI& CLI::getInstance()
 	return cli;
 }
 
-void CLI::setReadyPrompt(const std::string readyPrompt)
+void CLI::setReadyPrompt(const std::string& readyPrompt)
 {
 	this->readyPrompt = readyPrompt;
 }
 
-void CLI::setPipeIO(const std::string input)
+void CLI::setPipeIO(const std::string& input)
 {
 	pipeIO = input;
 }
@@ -72,7 +72,7 @@ void CLI::run() const
 	}
 }
 
-void CLI::runOneCommand(const std::string commandText) const
+void CLI::runOneCommand(const std::string& commandText) const
 {
 	if (commandText == "exit")
 			return;

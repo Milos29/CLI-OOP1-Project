@@ -18,20 +18,20 @@ public:
 	friend Tokenizer::TokenType operator&(Tokenizer::TokenType a, Tokenizer::TokenType b);
 	friend Tokenizer::TokenType operator|(Tokenizer::TokenType a, Tokenizer::TokenType b);
 
-	static std::vector<std::vector<std::string>> tokenize(const std::string input);
-	static Tokenizer::TokenType tokenType(const std::string s);
-	static std::vector<Tokenizer::TokenType> tokenTypes(std::vector<std::string>v);
-	static bool equals(const std::vector<Tokenizer::TokenType>& v, const std::string s);
-	static int equalsTo(const std::vector<Tokenizer::TokenType>& vt, const std::vector<std::string> vs);
-	static bool equals(const std::vector<Tokenizer::TokenType>& vt, const std::vector<std::string> vs);
+	static std::vector<std::vector<std::string>> tokenize(const std::string& input);
+	static Tokenizer::TokenType tokenType(const std::string& s);
+	static std::vector<Tokenizer::TokenType> tokenTypes(const std::vector<std::string>& v);
+	static bool equals(const std::vector<Tokenizer::TokenType>& v, const std::string& s);
+	static int equalsTo(const std::vector<Tokenizer::TokenType>& vt, const std::vector<std::string>& vs);
+	static bool equals(const std::vector<Tokenizer::TokenType>& vt, const std::vector<std::string>& vs);
 	static int indexOfTokenType(const std::vector<Tokenizer::TokenType>& v, Tokenizer::TokenType t);
 	static bool hasTokenType(const std::vector<Tokenizer::TokenType>& v, Tokenizer::TokenType t);
-	static int numberOfTok(const std::string s);
+	static int numberOfTok(const std::string& s);
 
 private:
-	static bool isTokenTypeVector(const std::string s);
+	static bool isTokenTypeVector(const std::string& s);
 	static Tokenizer::TokenType convert(const char c);
-	static int numberOfTokens(const std::string s);
+	static int numberOfTokens(const std::string& s);
 	
 	static std::vector<std::string> extractPipeSegments(std::string input);
 };

@@ -1,7 +1,7 @@
 #include "Utility.h"
 
 
-int Utility::deleteFile(const std::string fileName)
+int Utility::deleteFile(const std::string& fileName)
 {
 	return std::remove(fileName.c_str());
 }
@@ -12,7 +12,7 @@ void Utility::deleteFiles(const std::vector<std::string>& fileNames)
 		std::remove(fileNames[i].c_str());
 }
 
-std::string Utility::getFileText(const std::string fileName)
+std::string Utility::getFileText(const std::string& fileName)
 {
 	std::fstream file(fileName);
 	std::ostringstream outputStringStream;
@@ -23,14 +23,14 @@ std::string Utility::getFileText(const std::string fileName)
 	return outputStringStream.str();
 }
 
-void Utility::setFileText(const std::string fileName, const std::string text)
+void Utility::setFileText(const std::string& fileName, const std::string text)
 {
 	std::ofstream f(fileName);
 	f << text;
 	f.close();
 }
 
-std::string Utility::replace(const std::string s, const std::string what, const std::string with)
+std::string Utility::replace(const std::string& s, const std::string& what, const std::string& with)
 {
 	std::vector<int> indexes;
 	int n = what.size(), index = 0, offset = 0;
@@ -53,7 +53,7 @@ std::string Utility::replace(const std::string s, const std::string what, const 
 	return s1;
 }
 
-bool Utility::fileExists(const std::string fileName)
+bool Utility::fileExists(const std::string& fileName)
 {
 	std::ifstream f(fileName);
 
@@ -64,7 +64,7 @@ bool Utility::fileExists(const std::string fileName)
 	return true;
 }
 
-bool Utility::isInteger(const std::string s)
+bool Utility::isInteger(const std::string& s)
 {
 	if (s.size() == 0)
 		return false;

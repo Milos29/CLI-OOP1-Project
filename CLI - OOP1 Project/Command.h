@@ -18,7 +18,7 @@ class Command
 public:
 	enum class CommandPipePosition { None = 0, First, Last, Only, Any };
 	virtual ~Command();
-	static std::shared_ptr<Command> createCommand(std::vector<std::string> tokens, std::vector<Tokenizer::TokenType>& vt,
+	static std::shared_ptr<Command> createCommand(const std::vector<std::string>& tokens, std::vector<Tokenizer::TokenType>& vt,
 								  bool hasPipeReader, bool hasPipeWriter);
 	void proccessCommand() const;
 	static Command::CommandPipePosition commandPipePosition(const std::string& name);
