@@ -88,3 +88,11 @@ std::string TrCommandException::setMessage(std::string message) const
 {
 	return "Tr command what argument can't be empty.";
 }
+
+FileCantBeDeletedException::FileCantBeDeletedException(std::string msg):MyException(setMessage(msg)){}
+
+std::string FileCantBeDeletedException::setMessage(std::string message) const
+{
+	return "File " + message + " can't be deleted because"
+		+ " it doesn't exist, you don't have required permissions or is currently used by another proccess.";
+}

@@ -38,6 +38,15 @@ protected:
 	virtual std::string setMessage(std::string message) const override;
 };
 
+class FileCantBeDeletedException :public MyException
+{
+public:
+	FileCantBeDeletedException(std::string msg);
+
+protected:
+	virtual std::string setMessage(std::string message) const override;
+};
+
 
 class FileAlreadyExistsException :public MyException
 {
