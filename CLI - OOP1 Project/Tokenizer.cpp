@@ -8,12 +8,12 @@
 
 Tokenizer::TokenType operator&(Tokenizer::TokenType a, Tokenizer::TokenType b)
 {
-    return static_cast<Tokenizer::TokenType>(static_cast<int>(a) & static_cast<int>(b));
+    return (Tokenizer::TokenType)((int)a & (int)b);
 }
 
 Tokenizer::TokenType operator|(Tokenizer::TokenType a, Tokenizer::TokenType b)
 {
-    return static_cast<Tokenizer::TokenType>(static_cast<int>(a) | static_cast<int>(b));
+    return (Tokenizer::TokenType)((int)a | (int)b);
 }
 
 // Splits string if it encounters delimiters(' ' or '\t')

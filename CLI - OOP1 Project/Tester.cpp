@@ -191,11 +191,6 @@ void Tester::runOneTest(std::vector<std::string>& t)
 		testsPassed++;
 	else
 		t[0] += "\n\t\t\tgot: " + output + "\n\t\t\twanted: " + answer;
-
-	if (test == "f")
-	{
-		std::cout << "A";
-	}
 }
 
 void Tester::Test()
