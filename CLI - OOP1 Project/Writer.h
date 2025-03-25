@@ -12,7 +12,7 @@ class Writer
 public:
 	virtual ~Writer();
 	virtual void writeOutput(std::string output) const = 0;
-	static std::shared_ptr<Writer> createWriter(std::string outputName, bool isPipeWriter = false);
+	static Writer* createWriter(std::string outputName, bool isPipeWriter = false);
 
 protected:
 	Writer();

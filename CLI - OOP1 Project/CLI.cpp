@@ -3,9 +3,12 @@
 #include "MyException.h"
 #include "Parser.h"
 #include "Tokenizer.h"
+#include "Utility.h"
+
 
 #include <iostream>
 #include<fstream>
+
 
 std::string CLI::readLine() const
 {
@@ -77,9 +80,11 @@ void CLI::runOneCommand(const std::string& commandText) const
 	if (commandText == "exit")
 			return;
 
+	std::vector<Command*>commands;
+
 	try
 	{
-		std::vector<std::shared_ptr<Command>>commands;
+		
 		std::vector<std::vector<std::string>> tokens = Tokenizer::tokenize(commandText);
 		std::vector<std::vector<Tokenizer::TokenType>> vvt = Parser::checkSyntax(tokens);
 
@@ -89,7 +94,7 @@ void CLI::runOneCommand(const std::string& commandText) const
 			commands[i] = Command::createCommand(tokens[i], vvt[i], i != 0, i != tokens.size() - 1);
 
 		for (int i = 0; i < commands.size(); i++)
-			commands[i] ? commands[i]->proccessCommand() : throw InvalidArgumentException();
+			commands[i] ? commands[i]->proccessCommand() : throw std::exception();
 	}
 
 	catch (const MyException& e)
@@ -101,4 +106,6 @@ void CLI::runOneCommand(const std::string& commandText) const
 	{
 		std::cout << "Unknown error.\n";
 	}
+
+	Utility::deleteCommands(commands);
 }

@@ -12,13 +12,13 @@ Writer::Writer() {}
 
 Writer::~Writer() {}
 
-std::shared_ptr<Writer> Writer::createWriter(std::string outputName, bool isPipeWriter)
+Writer* Writer::createWriter(std::string outputName, bool isPipeWriter)
 {
 	if (isPipeWriter)
-		return std::make_shared<PipeWriter>();
+		return new PipeWriter();
 	
 	if (outputName == "")
-		return std::make_shared<ConsoleWriter>();
+		return new ConsoleWriter();
 	
 	bool shouldAppend = (outputName.find(">>") == 0);
 
@@ -34,7 +34,7 @@ std::shared_ptr<Writer> Writer::createWriter(std::string outputName, bool isPipe
 
 	file.close();
 
-	return std::make_shared<FileWriter>(outputName, shouldAppend);
+	return new FileWriter(outputName, shouldAppend);
 }
 
 
