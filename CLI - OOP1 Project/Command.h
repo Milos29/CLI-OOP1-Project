@@ -18,25 +18,25 @@ class Command
 public:
 	enum class CommandPipePosition { None = 0, First, Last, Only, Any };
 	virtual ~Command();
-	static std::shared_ptr<Command> createCommand(const std::vector<std::string>& tokens, std::vector<Tokenizer::TokenType>& vt,
+	static Command* createCommand(const std::vector<std::string>& tokens, std::vector<Tokenizer::TokenType>& vt,
 								  bool hasPipeReader, bool hasPipeWriter);
 	void proccessCommand() const;
 	static Command::CommandPipePosition commandPipePosition(const std::string& name);
 
 protected:
-	Command(std::shared_ptr<Reader>, std::shared_ptr<Writer> writer);
+	Command(Reader*, Writer* writer);
 	virtual std::string executeCommand(std::string input) const = 0;
 
 private:
-	std::shared_ptr<Reader> reader = nullptr;
-	std::shared_ptr<Writer> writer = nullptr;
+	Reader* reader = nullptr;
+	Writer* writer = nullptr;
 };
 
 
 class EchoCmd :public Command
 {
 public:
-	EchoCmd(std::shared_ptr<Reader> reader, std::shared_ptr<Writer> writer);
+	EchoCmd(Reader* reader, Writer* writer);
 	virtual std::string executeCommand(std::string input) const override;
 };
 
@@ -44,7 +44,7 @@ public:
 class PromptCmd :public Command
 {
 public:
-	PromptCmd(std::shared_ptr<Reader> reader);
+	PromptCmd(Reader* reader);
 	virtual std::string executeCommand(std::string input) const override;
 };
 
@@ -52,7 +52,7 @@ public:
 class TimeCmd :public Command
 {
 public:
-	TimeCmd(std::shared_ptr<Writer> writer);
+	TimeCmd(Writer* writer);
 	virtual std::string executeCommand(std::string input) const override;
 };
 
@@ -60,7 +60,7 @@ public:
 class DateCmd :public Command
 {
 public:
-	DateCmd(std::shared_ptr<Writer> writer);
+	DateCmd(Writer* writer);
 	virtual std::string executeCommand(std::string input) const override;
 };
 
@@ -68,7 +68,7 @@ public:
 class TouchCmd :public Command
 {
 public:
-	TouchCmd(std::shared_ptr<Reader> reader);
+	TouchCmd(Reader* reader);
 	virtual std::string executeCommand(std::string input) const override;
 };
 
@@ -76,7 +76,7 @@ public:
 class TruncateCmd :public Command
 {
 public:
-	TruncateCmd(std::shared_ptr<Reader> reader);
+	TruncateCmd(Reader* reader);
 	virtual std::string executeCommand(std::string input) const override;
 };
 
@@ -84,7 +84,7 @@ public:
 class RmCmd :public Command
 {
 public:
-	RmCmd(std::shared_ptr<Reader> reader);
+	RmCmd(Reader* reader);
 	virtual std::string executeCommand(std::string input) const override;
 };
 
@@ -92,7 +92,7 @@ public:
 class WcCmd :public Command
 {
 public:
-	WcCmd(std::shared_ptr<Reader> reader, std::shared_ptr<Writer> writer, std::string option);
+	WcCmd(Reader* reader, Writer* writer, std::string option);
 	virtual std::string executeCommand(std::string input) const override;
 
 private:
@@ -103,7 +103,7 @@ private:
 class HeadCmd :public Command
 {
 public:
-	HeadCmd(std::shared_ptr<Reader>, std::shared_ptr<Writer> writer, std::string ncount);
+	HeadCmd(Reader* reader, Writer* writer, std::string ncount);
 	virtual std::string executeCommand(std::string input) const override;
 
 private:
@@ -114,7 +114,7 @@ private:
 class TrCmd :public Command
 {
 public:
-	TrCmd(std::shared_ptr<Reader> reader, std::shared_ptr<Writer> writer, std::string what, std::string with);
+	TrCmd(Reader* reader, Writer* writer, std::string what, std::string with);
 	virtual std::string executeCommand(std::string input) const override;
 
 private:
@@ -125,7 +125,7 @@ private:
 class BatchCmd :public Command
 {
 public:
-	BatchCmd(std::shared_ptr<Reader>, std::shared_ptr<Writer> writer);
+	BatchCmd(Reader* reader);
 	virtual std::string executeCommand(std::string input) const override;
 };
 

@@ -11,7 +11,7 @@ class Reader
 {
 public:
 	virtual ~Reader();
-	static std::shared_ptr<Reader> createReader(std::string inputStream, bool isPipeReader = false);
+	static Reader* createReader(std::string inputStream, bool isPipeReader = false);
 	virtual std::string readInput() const = 0;
 
 protected:

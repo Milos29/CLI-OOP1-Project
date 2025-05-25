@@ -8,9 +8,13 @@
 #include <ctime>
 
 
-Command::Command(std::shared_ptr<Reader> reader, std::shared_ptr<Writer> writer) :reader(reader), writer(writer) {}
+Command::Command(Reader* reader, Writer* writer) :reader(reader), writer(writer) {}
 
-Command::~Command() {}
+Command::~Command() 
+{
+	delete reader;
+	delete writer;
+}
 
 void Command::proccessCommand() const
 {
@@ -42,7 +46,7 @@ Command::CommandPipePosition Command::commandPipePosition(const std::string& cmd
 	return CommandPipePosition::None;
 }
 
-std::shared_ptr<Command> Command::createCommand(const std::vector<std::string>& tokens, std::vector<Tokenizer::TokenType>& vt,
+Command* Command::createCommand(const std::vector<std::string>& tokens, std::vector<Tokenizer::TokenType>& vt,
 	bool hasPipeReader, bool hasPipeWriter)
 {
 	if (tokens.size() == 0)
@@ -54,17 +58,17 @@ std::shared_ptr<Command> Command::createCommand(const std::vector<std::string>& 
 
 	if (tokens[0] == "cls")
 	{
-		return std::make_shared<ClsCmd>();
+		return new ClsCmd();
 	}
 
 	if (tokens[0] == "time")
 	{
-		return std::make_shared<TimeCmd>(Writer::createWriter(writerInfo, hasPipeWriter));
+		return new TimeCmd(Writer::createWriter(writerInfo, hasPipeWriter));
 	}
 
 	if (tokens[0] == "date")
 	{
-		return std::make_shared<DateCmd>(Writer::createWriter(writerInfo, hasPipeWriter));
+		return new DateCmd(Writer::createWriter(writerInfo, hasPipeWriter));
 	}
 
 	if (tokens[0] == "touch")
@@ -72,7 +76,7 @@ std::shared_ptr<Command> Command::createCommand(const std::vector<std::string>& 
 		if (Utility::fileExists(tokens[1]))
 			throw FileAlreadyExistsException(tokens[1]);
 
-		return std::make_shared<TouchCmd>(Reader::createReader("\"" + tokens[1] + "\""));
+		return new TouchCmd(Reader::createReader("\"" + tokens[1] + "\""));
 	}
 
 	if (tokens[0] == "truncate")
@@ -80,7 +84,7 @@ std::shared_ptr<Command> Command::createCommand(const std::vector<std::string>& 
 		if (!Utility::fileExists(tokens[1]))
 			throw FileNotFoundException(tokens[1]);
 
-		return std::make_shared<TruncateCmd>(Reader::createReader("\"" + tokens[1] + "\""));
+		return new TruncateCmd(Reader::createReader("\"" + tokens[1] + "\""));
 	}
 
 	if (tokens[0] == "rm")
@@ -88,12 +92,12 @@ std::shared_ptr<Command> Command::createCommand(const std::vector<std::string>& 
 		if (!Utility::fileExists(tokens[1]))
 			throw FileNotFoundException(tokens[1]);
 
-		return std::make_shared<RmCmd>(Reader::createReader("\"" + tokens[1] + "\""));
+		return new RmCmd(Reader::createReader("\"" + tokens[1] + "\""));
 	}
 
 	if (tokens[0] == "prompt")
 	{
-		return std::make_shared<PromptCmd>(Reader::createReader(tokens[1]));
+		return new PromptCmd(Reader::createReader(tokens[1]));
 	}
 
 	if (tokens[0] == "echo")
@@ -103,14 +107,14 @@ std::shared_ptr<Command> Command::createCommand(const std::vector<std::string>& 
 
 		std::string argument = readerIndex < tokens.size() && readerIndex != -1 ? tokens[readerIndex] : "";
 
-		return std::make_shared<EchoCmd>(Reader::createReader(argument, hasPipeReader), Writer::createWriter(writerInfo, hasPipeWriter));
+		return new EchoCmd(Reader::createReader(argument, hasPipeReader), Writer::createWriter(writerInfo, hasPipeWriter));
 	}
 
 	if (tokens[0] == "batch")
 	{
 		std::string argument = tokens.size() == 2 ? tokens[1] : "";
 
-		return std::make_shared<BatchCmd>(Reader::createReader(argument, hasPipeReader), nullptr);
+		return new BatchCmd(Reader::createReader(argument, hasPipeReader));
 	}
 
 	if (tokens[0] == "wc")
@@ -123,7 +127,7 @@ std::shared_ptr<Command> Command::createCommand(const std::vector<std::string>& 
 
 		std::string argument = readerIndex != -1 ? tokens[readerIndex] : "";
 
-		return std::make_shared<WcCmd>
+		return new WcCmd
 			(Reader::createReader(argument, hasPipeReader), Writer::createWriter(writerInfo, hasPipeWriter), tokens[1]);
 	}
 
@@ -138,7 +142,7 @@ std::shared_ptr<Command> Command::createCommand(const std::vector<std::string>& 
 
 		std::string argument = readerIndex != -1 ? tokens[readerIndex] : "";
 
-		return std::make_shared<HeadCmd>
+		return new HeadCmd
 			(Reader::createReader(argument, hasPipeReader), Writer::createWriter(writerInfo, hasPipeWriter), tokens[1]);
 	}
 
@@ -172,7 +176,7 @@ std::shared_ptr<Command> Command::createCommand(const std::vector<std::string>& 
 		if (what.size() == 0)
 			throw TrCommandException();
 
-		return std::make_shared<TrCmd>(Reader::createReader(argument, hasPipeReader),
+		return new TrCmd(Reader::createReader(argument, hasPipeReader),
 			Writer::createWriter(writerInfo, hasPipeWriter), what, with);
 	}
 
@@ -180,7 +184,7 @@ std::shared_ptr<Command> Command::createCommand(const std::vector<std::string>& 
 }
 
 
-EchoCmd::EchoCmd(std::shared_ptr<Reader> reader, std::shared_ptr<Writer> writer) :Command(reader, writer) {}
+EchoCmd::EchoCmd(Reader* reader, Writer* writer) :Command(reader, writer) {}
 
 std::string EchoCmd::executeCommand(std::string input) const
 {
@@ -188,7 +192,7 @@ std::string EchoCmd::executeCommand(std::string input) const
 }
 
 
-PromptCmd::PromptCmd(std::shared_ptr<Reader> reader) :Command(reader, nullptr) {}
+PromptCmd::PromptCmd(Reader* reader) :Command(reader, nullptr) {}
 
 std::string PromptCmd::executeCommand(std::string input) const
 {
@@ -197,7 +201,7 @@ std::string PromptCmd::executeCommand(std::string input) const
 }
 
 
-TimeCmd::TimeCmd(std::shared_ptr<Writer> writer) :Command(nullptr, writer) {}
+TimeCmd::TimeCmd(Writer* writer) :Command(nullptr, writer) {}
 
 std::string TimeCmd::executeCommand(std::string input) const
 {
@@ -214,7 +218,7 @@ std::string TimeCmd::executeCommand(std::string input) const
 }
 
 
-DateCmd::DateCmd(std::shared_ptr<Writer> writer) :Command(nullptr, writer) {}
+DateCmd::DateCmd(Writer* writer) :Command(nullptr, writer) {}
 
 std::string DateCmd::executeCommand(std::string input) const
 {
@@ -231,7 +235,7 @@ std::string DateCmd::executeCommand(std::string input) const
 }
 
 
-TouchCmd::TouchCmd(std::shared_ptr<Reader> reader) :Command(reader, nullptr) {}
+TouchCmd::TouchCmd(Reader* reader) :Command(reader, nullptr) {}
 
 std::string TouchCmd::executeCommand(std::string input) const
 {
@@ -242,7 +246,7 @@ std::string TouchCmd::executeCommand(std::string input) const
 }
 
 
-TruncateCmd::TruncateCmd(std::shared_ptr<Reader> reader) :Command(reader, nullptr) {}
+TruncateCmd::TruncateCmd(Reader* reader) :Command(reader, nullptr) {}
 
 std::string TruncateCmd::executeCommand(std::string input) const
 {
@@ -251,7 +255,7 @@ std::string TruncateCmd::executeCommand(std::string input) const
 }
 
 
-RmCmd::RmCmd(std::shared_ptr<Reader> reader) :Command(reader, nullptr) {}
+RmCmd::RmCmd(Reader* reader) :Command(reader, nullptr) {}
 
 std::string RmCmd::executeCommand(std::string input) const
 {
@@ -264,7 +268,7 @@ std::string RmCmd::executeCommand(std::string input) const
 }
 
 
-WcCmd::WcCmd(std::shared_ptr<Reader> reader, std::shared_ptr<Writer> writer, std::string option) :Command(reader, writer), option(option) {}
+WcCmd::WcCmd(Reader* reader, Writer* writer, std::string option) :Command(reader, writer), option(option) {}
 
 std::string WcCmd::executeCommand(std::string input) const
 {
@@ -286,7 +290,7 @@ std::string WcCmd::executeCommand(std::string input) const
 }
 
 
-BatchCmd::BatchCmd(std::shared_ptr<Reader> reader, std::shared_ptr<Writer> writer) :Command(reader, nullptr) {}
+BatchCmd::BatchCmd(Reader* reader) :Command(reader, nullptr) {}
 
 std::string BatchCmd::executeCommand(std::string input) const
 {
@@ -304,7 +308,7 @@ std::string ClsCmd::executeCommand(std::string input) const
 }
 
 
-HeadCmd::HeadCmd(std::shared_ptr<Reader> reader, std::shared_ptr<Writer> writer, std::string ncount) :Command(reader, writer), ncount(ncount) {}
+HeadCmd::HeadCmd(Reader* reader, Writer* writer, std::string ncount) :Command(reader, writer), ncount(ncount) {}
 
 std::string HeadCmd::executeCommand(std::string input) const
 {
@@ -326,7 +330,7 @@ std::string HeadCmd::executeCommand(std::string input) const
 }
 
 
-TrCmd::TrCmd(std::shared_ptr<Reader> reader, std::shared_ptr<Writer> writer, std::string what, std::string with)
+TrCmd::TrCmd(Reader* reader, Writer* writer, std::string what, std::string with)
 	:Command(reader, writer), what(what), with(with) {}
 
 std::string TrCmd::executeCommand(std::string input) const

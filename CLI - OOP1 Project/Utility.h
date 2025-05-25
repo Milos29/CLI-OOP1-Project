@@ -6,6 +6,7 @@
 #include <fstream>
 #include <sstream>
 
+class Command;
 
 class Utility
 {
@@ -20,7 +21,7 @@ public:
 	static std::string replace(const std::string& s, const std::string& what, const std::string& with);
 	static bool isInteger(const std::string& s);
 	static bool isCharacter(char c, const std::vector<char>& characters);
-	
+	static void deleteCommands(std::vector<Command*>& commands);
 };
 
 

@@ -12,16 +12,16 @@ Reader::Reader() {}
 
 Reader::~Reader() {}
 
-std::shared_ptr<Reader> Reader::createReader(std::string inputStream, bool isPipeReader)
+Reader* Reader::createReader(std::string inputStream, bool isPipeReader)
 {
     if (isPipeReader)
-        return std::make_shared<PipeReader>();
+        return new PipeReader();
 
     if (inputStream == "")
-        return std::make_shared<ConsoleReader>();
+        return new ConsoleReader();
 
     if (inputStream[0] == '\"')
-        return std::make_shared<StringReader>(inputStream);
+        return new StringReader(inputStream);
 
     if (inputStream[0] == '<')
         inputStream = inputStream.substr(1);
@@ -31,7 +31,7 @@ std::shared_ptr<Reader> Reader::createReader(std::string inputStream, bool isPip
         throw FileNotFoundException(inputStream);
     file.close();
 
-    return std::make_shared<FileReader>(inputStream);
+    return new FileReader(inputStream);
 }
 
 

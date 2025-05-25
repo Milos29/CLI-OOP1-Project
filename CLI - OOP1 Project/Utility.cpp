@@ -88,3 +88,12 @@ bool Utility::isCharacter(char c, const std::vector<char>& characters)
 
 	return false;
 }
+
+void Utility::deleteCommands(std::vector<Command*> &commands)
+{
+	for (int i = 0; i < commands.size(); i++)
+	{
+		delete commands[i];
+		commands[i] = nullptr;
+	}
+}
