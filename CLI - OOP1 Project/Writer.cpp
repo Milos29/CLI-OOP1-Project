@@ -41,7 +41,7 @@ Writer* Writer::createWriter(std::string outputName, bool isPipeWriter)
 FileWriter::FileWriter(std::string fileName, bool shouldAppend)
 	:fileName(fileName),shouldAppend(shouldAppend) {}
 
-void FileWriter::writeOutput(std::string output) const
+void FileWriter::writeOutput(const std::string& output) const
 {
 	std::ios_base::openmode mode = shouldAppend ? std::ios::app : std::ios::out;
 	std::ofstream file(fileName, mode);
@@ -53,15 +53,20 @@ void FileWriter::writeOutput(std::string output) const
 
 ConsoleWriter::ConsoleWriter() {}
 
-void ConsoleWriter::writeOutput(std::string output) const
+void ConsoleWriter::writeOutput(const std::string& output) const
 {
 	std::cout << output << '\n';
+}
+
+void ConsoleWriter::write(const std::string& output) const
+{
+	std::cout << output;
 }
 
 
 PipeWriter::PipeWriter() {}
 
-void PipeWriter::writeOutput(std::string output) const
+void PipeWriter::writeOutput(const std::string& output) const
 {
 	CLI::getInstance().setPipeIO(output);
 }

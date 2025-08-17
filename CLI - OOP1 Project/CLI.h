@@ -15,14 +15,14 @@ public:
 	std::string getPipeIO();
 	void run() const;
 	void runOneCommand(const std::string& commandText) const;
-	
+	std::string runOneCommandAndGetErrors(const std::string& commandText) const;
+
 private:
 	std::string readLine() const;
 
-	const int MAX_LINE_LENGTH=512;
+	const int MAX_LINE_LENGTH = 512;
 	std::string readyPrompt = "$";
 	std::string pipeIO = "";
-	
 };
 
 

@@ -10,7 +10,7 @@
 
 Command::Command(Reader* reader, Writer* writer) :reader(reader), writer(writer) {}
 
-Command::~Command() 
+Command::~Command()
 {
 	delete reader;
 	delete writer;
@@ -37,13 +37,24 @@ Command::CommandPipePosition Command::commandPipePosition(const std::string& cmd
 	if (cmd == "time" || cmd == "date")
 		return CommandPipePosition::First;
 
-	if (cmd == "batch")
-		return CommandPipePosition::Last;
+	/*if (cmd == "batch")
+		return CommandPipePosition::Last;*/
 
-	if (cmd == "echo" || cmd == "wc" || cmd == "tr" || cmd == "head")
+	if (cmd == "echo" || cmd == "wc" || cmd == "tr" || cmd == "head" || cmd == "batch")
 		return CommandPipePosition::Any;
 
 	return CommandPipePosition::None;
+}
+
+bool Command::hasWriter() const
+{
+	return writer;
+}
+
+void Command::writeOutput(const std::string& output) const
+{
+	if (writer)
+		writer->writeOutput(output);
 }
 
 Command* Command::createCommand(const std::vector<std::string>& tokens, std::vector<Tokenizer::TokenType>& vt,
@@ -112,9 +123,14 @@ Command* Command::createCommand(const std::vector<std::string>& tokens, std::vec
 
 	if (tokens[0] == "batch")
 	{
-		std::string argument = tokens.size() == 2 ? tokens[1] : "";
+		if (readerIndex == -1 && writerIndex != 1)
+			readerIndex = 1;
 
-		return new BatchCmd(Reader::createReader(argument, hasPipeReader));
+		std::string argument = readerIndex < tokens.size() && readerIndex != -1 ? tokens[readerIndex] : "";
+
+		Writer* writer = !hasPipeWriter && writerInfo == "" ? nullptr : Writer::createWriter(writerInfo, hasPipeWriter);
+
+		return new BatchCmd(Reader::createReader(argument, hasPipeReader), writer);
 	}
 
 	if (tokens[0] == "wc")
@@ -128,7 +144,7 @@ Command* Command::createCommand(const std::vector<std::string>& tokens, std::vec
 		std::string argument = readerIndex != -1 ? tokens[readerIndex] : "";
 
 		return new WcCmd
-			(Reader::createReader(argument, hasPipeReader), Writer::createWriter(writerInfo, hasPipeWriter), tokens[1]);
+		(Reader::createReader(argument, hasPipeReader), Writer::createWriter(writerInfo, hasPipeWriter), tokens[1]);
 	}
 
 	if (tokens[0] == "head")
@@ -143,7 +159,7 @@ Command* Command::createCommand(const std::vector<std::string>& tokens, std::vec
 		std::string argument = readerIndex != -1 ? tokens[readerIndex] : "";
 
 		return new HeadCmd
-			(Reader::createReader(argument, hasPipeReader), Writer::createWriter(writerInfo, hasPipeWriter), tokens[1]);
+		(Reader::createReader(argument, hasPipeReader), Writer::createWriter(writerInfo, hasPipeWriter), tokens[1]);
 	}
 
 	if (tokens[0] == "tr")
@@ -274,7 +290,7 @@ std::string WcCmd::executeCommand(std::string input) const
 {
 	if (input.size() == 0)
 		return "0";
-	
+
 	if (option == "-c")
 		return std::to_string(input.size());
 
@@ -290,11 +306,34 @@ std::string WcCmd::executeCommand(std::string input) const
 }
 
 
-BatchCmd::BatchCmd(Reader* reader) :Command(reader, nullptr) {}
+BatchCmd::BatchCmd(Reader* reader, Writer* writer) :Command(reader, writer) {}
 
 std::string BatchCmd::executeCommand(std::string input) const
 {
-	CLI::getInstance().runOneCommand(input);
+	if (!input.size() || input[input.size() - 1] != '\n')
+		input.push_back('\n');
+	std::string line;
+	int offset = 0;
+
+	ConsoleWriter cw = ConsoleWriter();
+
+	while (1)
+	{
+		int ind = input.find('\n', offset);
+
+		if (ind == -1)
+			break;
+
+		line = CLI::getInstance().runOneCommandAndGetErrors(input.substr(offset, ind - offset));
+		
+		if (hasWriter())
+			writeOutput(line);
+		else 
+			cw.write(line);
+
+		offset = ind + 1;
+	}
+
 	return "";
 }
 
@@ -331,7 +370,9 @@ std::string HeadCmd::executeCommand(std::string input) const
 
 
 TrCmd::TrCmd(Reader* reader, Writer* writer, std::string what, std::string with)
-	:Command(reader, writer), what(what), with(with) {}
+	:Command(reader, writer), what(what), with(with)
+{
+}
 
 std::string TrCmd::executeCommand(std::string input) const
 {

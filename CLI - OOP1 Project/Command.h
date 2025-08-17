@@ -26,6 +26,8 @@ public:
 protected:
 	Command(Reader*, Writer* writer);
 	virtual std::string executeCommand(std::string input) const = 0;
+	bool hasWriter() const;
+	void writeOutput(const std::string& output) const;
 
 private:
 	Reader* reader = nullptr;
@@ -125,7 +127,7 @@ private:
 class BatchCmd :public Command
 {
 public:
-	BatchCmd(Reader* reader);
+	BatchCmd(Reader* reader,Writer *writer);
 	virtual std::string executeCommand(std::string input) const override;
 };
 

@@ -27,6 +27,7 @@ public:
 	static int indexOfTokenType(const std::vector<Tokenizer::TokenType>& v, Tokenizer::TokenType t);
 	static bool hasTokenType(const std::vector<Tokenizer::TokenType>& v, Tokenizer::TokenType t);
 	static int numberOfTok(const std::string& s);
+	static std::vector<std::vector<Tokenizer::TokenType>> checkSyntax(const std::vector<std::vector<std::string>>& tokens);
 
 private:
 	static bool isTokenTypeVector(const std::string& s);
