@@ -13,8 +13,6 @@ add_executable(cli
     Command.h
     MyException.cpp
     MyException.h
-    Parser.cpp
-    Parser.h
     Reader.cpp
     Reader.h
     Tester.cpp
