@@ -1,121 +1,119 @@
-# CLI - OOP1 project
+# CLI - OOP1 Project
 
 ## Overview
-This CLI utility provides various commands that can be executed interactively or via batch processing. It supports piping and stream redirection, allowing flexible command execution.
+A command-line interpreter supporting interactive input, batch script execution, piping, and stream redirection.
+
+## Build & Run
+Requires a C++14 compiler and CMake 3.16+.
+
+```bash
+cmake -S "CLI - OOP1 Project" -B build
+cmake --build build
+```
+
+Run the interactive CLI:
+```bash
+./build/cli
+```
+
+Run the test suite:
+```bash
+./build/cli --test
+```
 
 ## Supported Commands
+
 ### 1. `echo`
-**Format:**
-```
+```text
 echo [argument]
 ```
-**Description:**
-Passes characters from the input stream to the output stream without modification.
+Passes text from the input stream (file, quoted string, pipe, or console) to the output stream.
 
 ### 2. `prompt`
-**Format:**
+```text
+prompt "argument"
 ```
-prompt argument
-```
-**Description:**
-Changes the command prompt to the specified argument enclosed in quotes.
+Changes the command prompt to the specified quoted string.
 
 ### 3. `time`
-**Format:**
-```
+```text
 time
 ```
-**Description:**
-Prints the current system time.
+Prints the current system time (`HH:MM:SS`).
 
 ### 4. `date`
-**Format:**
-```
+```text
 date
 ```
-**Description:**
-Prints the current system date.
+Prints the current system date (`DD.MM.YYYY.`).
 
 ### 5. `touch`
-**Format:**
-```
+```text
 touch filename
 ```
-**Description:**
-Creates an empty file with the given filename in the current directory. If the file already exists, an error message is displayed.
+Creates an empty file in the current directory. Reports an error if the file already exists.
 
 ### 6. `truncate`
-**Format:**
-```
+```text
 truncate filename
 ```
-**Description:**
-Clears the content of the specified file without deleting it.
+Clears the contents of an existing file without deleting it.
 
 ### 7. `rm`
-**Format:**
-```
+```text
 rm filename
 ```
-**Description:**
-Removes the specified file from the file system.
+Deletes the specified file from the file system.
 
 ### 8. `wc`
-**Format:**
-```
+```text
 wc -opt [argument]
 ```
-**Description:**
 Counts words or characters in the input text.
-
-**Options:**
-- `-w` : Count words (sequences of characters separated by spaces)
+- `-w` : Count whitespace-separated words
 - `-c` : Count all characters
 
 ### 9. `tr`
-**Format:**
+```text
+tr [argument] "what" ["with"]
 ```
-tr [argument] what [with]
-```
-**Description:**
-Replaces occurrences of `what` with `with` in the input text. If `with` is not provided, occurrences of `what` are removed.
+Replaces all occurrences of `what` with `with` in the input text. If `with` is omitted, occurrences of `what` are removed. `what` cannot be empty.
 
 ### 10. `head`
-**Format:**
-```
+```text
 head -ncount [argument]
 ```
-**Description:**
-Outputs the first `count` lines from the input text.
-
-**Options:**
-- `-ncount` : Specifies the number of lines to display (up to 5 digits)
+Outputs the first `count` lines from the input text (`count` is a non-negative integer up to 4 digits).
 
 ### 11. `batch`
-**Format:**
-```
+```text
 batch [argument]
 ```
-**Description:**
-Executes a batch of commands read from the input stream, processing each command sequentially. Errors are displayed, but execution continues.
+Executes commands line by line from the input stream. Errors are reported without stopping execution of remaining commands.
 
 ### 12. `cls`
-**Format:**
-```
+```text
 cls
 ```
-**Description:**
 Clears the console screen.
 
+### 13. `exit`
+```text
+exit
+```
+Exits the CLI.
+
 ## Piping and Redirection
-This CLI supports:
-- **Piping (`|`)**: Allows chaining commands, passing output of one as input to another.
-- **Redirection (`>`, `<`)**: Supports input and output redirection to/from files.
+- **Piping (`|`)**: Chains commands, passing the output of one command as the input to the next.
+- **Input redirection (`<`)**: Reads input from a file.
+- **Output redirection (`>`)**: Writes output to a file (creates or overwrites).
+- **Append redirection (`>>`)**: Appends output to an existing file.
+- **Console input**: When no input argument or pipe is given to input commands (`echo`, `wc`, `head`, `tr`, `batch`), press `Ctrl+Z` (Windows) or `Ctrl+D` (Unix) on an empty line / EOF to finish input.
 
 ## Example Usage
-```
+```text
 echo "Hello, World!" | tr "World" "CLI"
 time > current_time.txt
 head -n5 < sample.txt | wc -w
+batch commands.txt > errors.txt
 ```
-
