@@ -1,58 +1,47 @@
 #ifndef Reader_h
 #define Reader_h
 
+#include "Parser.h"
 
+#include <memory>
 #include <string>
-#include<memory>
 
-
-// Abstract class for all readers
 class Reader
 {
 public:
-    virtual ~Reader();
-    static Reader* createReader(std::string inputStream, bool isPipeReader = false);
+    virtual ~Reader() = default;
+    static std::unique_ptr<Reader> createFromParsed(const ParsedCommand& cmd, size_t argIndex = 0);
     virtual std::string readInput() const = 0;
 
 protected:
-    Reader();
+    Reader() = default;
 };
-
 
 class FileReader : public Reader
 {
 public:
-    FileReader(std::string fileName);
-    virtual std::string readInput() const override;
+    explicit FileReader(std::string fileName);
+    std::string readInput() const override;
 
 private:
     std::string fileName;
 };
 
-
-class ConsoleReader :public Reader
+class ConsoleReader : public Reader
 {
 public:
-    ConsoleReader();
-    virtual std::string readInput() const override;
+    ConsoleReader() = default;
+    std::string readInput() const override;
 };
 
-class PipeReader :public Reader
+class StringReader : public Reader
 {
 public:
-    PipeReader();
-    virtual std::string readInput() const override;
-};
-
-class StringReader :public Reader
-{
-public:
-    StringReader(std::string input);
-    virtual std::string readInput() const override;
+    explicit StringReader(std::string input);
+    std::string readInput() const override;
 
 private:
     std::string input;
 };
-
 
 #endif // Reader_h

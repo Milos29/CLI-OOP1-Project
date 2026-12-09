@@ -1,72 +1,33 @@
 #include "Writer.h"
 #include "MyException.h"
-#include "CLI.h"
-
+#include "Utility.h"
 
 #include <fstream>
 #include <iostream>
 
+std::unique_ptr<Writer> Writer::createFromParsed(const ParsedCommand& cmd, bool isPipedOutput) {
+    if (isPipedOutput)
+        return nullptr;
 
+    if (!cmd.hasOutputRedirection())
+        return std::make_unique<ConsoleWriter>();
 
-Writer::Writer() {}
+    if (cmd.appendOutput && !Utility::fileExists(cmd.outputFile))
+        throw FileNotFoundException(cmd.outputFile);
 
-Writer::~Writer() {}
-
-Writer* Writer::createWriter(std::string outputName, bool isPipeWriter)
-{
-	if (isPipeWriter)
-		return new PipeWriter();
-	
-	if (outputName == "")
-		return new ConsoleWriter();
-	
-	bool shouldAppend = (outputName.find(">>") == 0);
-
-	if (shouldAppend)
-		outputName = outputName.substr(2);
-	else if (outputName[0] == '>')
-		outputName = outputName.substr(1);
-
-	std::ifstream file(outputName);
-
-	if (!file.is_open() && shouldAppend)
-		throw FileNotFoundException(outputName);
-
-	file.close();
-
-	return new FileWriter(outputName, shouldAppend);
+    return std::make_unique<FileWriter>(cmd.outputFile, cmd.appendOutput);
 }
-
 
 FileWriter::FileWriter(std::string fileName, bool shouldAppend)
-	:fileName(fileName),shouldAppend(shouldAppend) {}
-
-void FileWriter::writeOutput(const std::string& output) const
-{
-	std::ios_base::openmode mode = shouldAppend ? std::ios::app : std::ios::out;
-	std::ofstream file(fileName, mode);
-	
-	file << output;
-	file.close();
+    : fileName(std::move(fileName)), shouldAppend(shouldAppend) {
 }
 
-
-ConsoleWriter::ConsoleWriter() {}
-
-void ConsoleWriter::writeOutput(const std::string& output) const
-{
-	std::cout << output << '\n';
+void FileWriter::writeOutput(const std::string& output) const {
+    std::ios_base::openmode mode = shouldAppend ? std::ios::app : std::ios::out;
+    std::ofstream file(fileName, mode);
+    file << output;
 }
 
-void ConsoleWriter::write(const std::string& output) const
-{
-	std::cout << output;
-}
-
-
-PipeWriter::PipeWriter() {}
-
-void PipeWriter::writeOutput(const std::string& output) const
-{
-	CLI::getInstance().setPipeIO(output);
+void ConsoleWriter::writeOutput(const std::string& output) const {
+    std::cout << output << '\n';
 }

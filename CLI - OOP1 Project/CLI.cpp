@@ -1,10 +1,11 @@
 #include "CLI.h"
 #include "Command.h"
 #include "MyException.h"
-#include "Tokenizer.h"
-#include "Utility.h"
+#include "Parser.h"
 
 #include <iostream>
+#include <memory>
+#include <vector>
 
 std::string CLI::readLine() const {
     std::string line;
@@ -16,9 +17,8 @@ std::string CLI::readLine() const {
             break;
         }
 
-        if (line.size() < MAX_LINE_LENGTH) {
+        if (line.size() < static_cast<size_t>(MAX_LINE_LENGTH))
             line += c;
-        }
     }
 
     return line;
@@ -31,14 +31,6 @@ CLI& CLI::getInstance() {
 
 void CLI::setReadyPrompt(const std::string& readyPrompt) {
     this->readyPrompt = readyPrompt;
-}
-
-void CLI::setPipeIO(const std::string& input) {
-    pipeIO = input;
-}
-
-std::string CLI::getPipeIO() const {
-    return pipeIO;
 }
 
 void CLI::run() const {
@@ -57,20 +49,19 @@ std::string CLI::executeCommandLine(const std::string& commandText) const {
     if (commandText == "exit")
         return "";
 
-    std::vector<Command*> commands;
     std::string errors;
 
     try {
-        std::vector<std::vector<std::string>> tokens = Tokenizer::tokenize(commandText);
-        std::vector<std::vector<Tokenizer::TokenType>> vvt = Tokenizer::checkSyntax(tokens);
+        std::vector<ParsedCommand> parsed = Parser::parse(commandText);
+        std::vector<std::unique_ptr<Command>> commands;
+        commands.reserve(parsed.size());
 
-        commands.resize(tokens.size(), nullptr);
+        for (size_t i = 0; i < parsed.size(); i++)
+            commands.push_back(Command::createCommand(parsed[i], i != 0, i != parsed.size() - 1));
 
-        for (size_t i = 0; i < tokens.size(); i++)
-            commands[i] = Command::createCommand(tokens[i], vvt[i], i != 0, i != tokens.size() - 1);
-
+        std::string pipeBuffer;
         for (size_t i = 0; i < commands.size(); i++)
-            commands[i] ? commands[i]->proccessCommand() : throw std::exception();
+            pipeBuffer = commands[i]->run(pipeBuffer, i != 0);
     }
     catch (const MyException& e) {
         errors += e.what();
@@ -80,7 +71,6 @@ std::string CLI::executeCommandLine(const std::string& commandText) const {
         errors += "Unknown error.\n";
     }
 
-    Utility::deleteCommands(commands);
     return errors;
 }
 

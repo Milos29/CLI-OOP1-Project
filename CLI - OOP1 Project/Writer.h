@@ -1,51 +1,38 @@
 #ifndef Writer_h
 #define Writer_h
 
+#include "Parser.h"
 
-#include <fstream>
+#include <memory>
 #include <string>
-#include<memory>
-
 
 class Writer
 {
 public:
-    virtual ~Writer();
+    virtual ~Writer() = default;
     virtual void writeOutput(const std::string& output) const = 0;
-    static Writer* createWriter(std::string outputName, bool isPipeWriter = false);
+    static std::unique_ptr<Writer> createFromParsed(const ParsedCommand& cmd, bool isPipedOutput);
 
 protected:
-    Writer();
+    Writer() = default;
 };
-
 
 class FileWriter : public Writer
 {
 public:
     FileWriter(std::string fileName, bool shouldAppend = false);
-    virtual void writeOutput(const std::string& output) const override;
+    void writeOutput(const std::string& output) const override;
 
 private:
     std::string fileName;
     bool shouldAppend;
 };
 
-
-class ConsoleWriter :public Writer
+class ConsoleWriter : public Writer
 {
 public:
-    ConsoleWriter();
-    virtual void writeOutput(const std::string& output) const override;
-    void write(const std::string& output) const;
+    ConsoleWriter() = default;
+    void writeOutput(const std::string& output) const override;
 };
-
-
-class PipeWriter :public Writer
-{
-public:
-    PipeWriter();
-    virtual void writeOutput(const std::string& output) const override;
-};
-
 
 #endif // Writer_h

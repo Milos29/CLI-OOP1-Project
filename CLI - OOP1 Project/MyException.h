@@ -1,132 +1,80 @@
 #ifndef MyException_h
 #define MyException_h
 
-
-#include <exception>
+#include <stdexcept>
 #include <string>
 
-
-// Exception class for handling all expected exceptions
-class MyException :public std::exception
+class MyException : public std::runtime_error
 {
 public:
-    MyException(std::string msg);
-    virtual ~MyException();
-    const char* what()const noexcept override;
-
-protected:
-    virtual std::string setMessage(std::string message) const = 0;
+    explicit MyException(const std::string& msg);
+    virtual ~MyException() = default;
 };
 
-
-class NoCommandException :public MyException
+class NoCommandException : public MyException
 {
 public:
-    NoCommandException(std::string msg);
-
-protected:
-    virtual std::string setMessage(std::string message) const override;
+    explicit NoCommandException(const std::string& msg);
 };
 
-
-class FileNotFoundException :public MyException
+class FileNotFoundException : public MyException
 {
 public:
-    FileNotFoundException(std::string msg);
-
-protected:
-    virtual std::string setMessage(std::string message) const override;
+    explicit FileNotFoundException(const std::string& msg);
 };
 
-class FileCantBeDeletedException :public MyException
+class FileCantBeDeletedException : public MyException
 {
 public:
-    FileCantBeDeletedException(std::string msg);
-
-protected:
-    virtual std::string setMessage(std::string message) const override;
+    explicit FileCantBeDeletedException(const std::string& msg);
 };
 
-
-class FileAlreadyExistsException :public MyException
+class FileAlreadyExistsException : public MyException
 {
 public:
-    FileAlreadyExistsException(std::string msg);
-
-protected:
-    virtual std::string setMessage(std::string message) const override;
+    explicit FileAlreadyExistsException(const std::string& msg);
 };
 
-
-class InvalidArgumentException :public MyException
+class InvalidArgumentException : public MyException
 {
 public:
-    InvalidArgumentException(std::string msg = "");
-
-protected:
-    virtual std::string setMessage(std::string message) const override;
+    explicit InvalidArgumentException(const std::string& msg = "");
 };
 
-
-class IncompleteQuotationException :public MyException
+class IncompleteQuotationException : public MyException
 {
 public:
-    IncompleteQuotationException(std::string msg = "");
-
-protected:
-    virtual std::string setMessage(std::string message) const override;
+    explicit IncompleteQuotationException(const std::string& msg = "");
 };
 
-
-class NoInputException :public MyException
+class NoInputException : public MyException
 {
 public:
-    NoInputException(std::string msg = "");
-
-protected:
-    virtual std::string setMessage(std::string message) const override;
+    explicit NoInputException(const std::string& msg = "");
 };
 
-
-class IStreamRedirectionException :public MyException
+class IStreamRedirectionException : public MyException
 {
 public:
-    IStreamRedirectionException(std::string msg = "");
-
-protected:
-    virtual std::string setMessage(std::string message) const override;
+    explicit IStreamRedirectionException(const std::string& msg = "");
 };
 
-
-class OStreamRedirectionException :public MyException
+class OStreamRedirectionException : public MyException
 {
 public:
-    OStreamRedirectionException(std::string msg = "");
-
-protected:
-    virtual std::string setMessage(std::string message) const override;
+    explicit OStreamRedirectionException(const std::string& msg = "");
 };
 
-
-class CommandPipePositionException :public MyException
+class CommandPipePositionException : public MyException
 {
 public:
-    CommandPipePositionException(std::string msg = "");
-
-protected:
-    virtual std::string setMessage(std::string message) const override;
+    explicit CommandPipePositionException(const std::string& msg = "");
 };
 
-
-class TrCommandException :public MyException
+class TrCommandException : public MyException
 {
 public:
-    TrCommandException(std::string msg = "");
-
-protected:
-    virtual std::string setMessage(std::string message) const override;
+    explicit TrCommandException(const std::string& msg = "");
 };
-
 
 #endif // MyException_h
-

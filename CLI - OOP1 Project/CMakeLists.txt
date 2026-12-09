@@ -11,12 +11,20 @@ add_executable(cli
     CLI.h
     Command.cpp
     Command.h
+    FileCommands.cpp
+    FileCommands.h
     MyException.cpp
     MyException.h
+    Parser.cpp
+    Parser.h
     Reader.cpp
     Reader.h
+    SystemCommands.cpp
+    SystemCommands.h
     Tester.cpp
     Tester.h
+    TextCommands.cpp
+    TextCommands.h
     Tokenizer.cpp
     Tokenizer.h
     Utility.cpp

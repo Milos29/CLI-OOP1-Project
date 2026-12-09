@@ -3,7 +3,6 @@
 
 #include <string>
 
-// Command Line Interface
 class CLI
 {
 public:
@@ -15,9 +14,6 @@ public:
     CLI& operator=(CLI&&) = delete;
 
     void setReadyPrompt(const std::string& readyPrompt);
-    void setPipeIO(const std::string& input);
-    std::string getPipeIO() const;
-
     void run() const;
     void runOneCommand(const std::string& commandText) const;
     std::string runOneCommandAndGetErrors(const std::string& commandText) const;
@@ -29,7 +25,6 @@ private:
 
     static constexpr int MAX_LINE_LENGTH = 512;
     std::string readyPrompt = "$";
-    std::string pipeIO = "";
 };
 
 #endif // CLI_h

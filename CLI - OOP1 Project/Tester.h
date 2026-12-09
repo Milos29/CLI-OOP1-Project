@@ -1,39 +1,32 @@
 #ifndef Tester_h
 #define Tester_h
 
-
-#include "Utility.h"
-
-
 #include <string>
 #include <vector>
-#include <fstream>
-#include <sstream>
-#include <iostream>
-#include <cmath>
-#include <iomanip>
 
+struct TestCase
+{
+    std::string command;
+    std::string expectedOutput;
+    bool expectError = false;
+    bool hasConsoleInput = false;
+    std::string consoleInput;
+    std::string checkFile; // If non-empty, verify contents of this file instead of stdout
+};
 
 class Tester
 {
 public:
     Tester();
-    static void setExceptionInfo(const char* s);
-    void Test();
+    bool Test();
 
 private:
     void setTests();
-    void runOneTest(std::vector<std::string>& t);
+    void cleanupFiles() const;
+    bool runOneTest(const TestCase& tc, std::string& failureDetails);
 
-    static std::string exceptionInfo;
-    static bool hadException;
-
-    std::vector<std::string>filesToDelete;
-    std::vector<std::vector<std::string>>tests;
-    int testsPassed = 0;
-    std::string inputFileName = "./../console.txt";
-    std::string outputFileName = "./../tester.txt";
+    std::vector<std::string> filesToDelete;
+    std::vector<TestCase> tests;
 };
-
 
 #endif // Tester_h
