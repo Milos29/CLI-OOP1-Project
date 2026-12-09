@@ -12,8 +12,7 @@ Reader::Reader() {}
 
 Reader::~Reader() {}
 
-Reader* Reader::createReader(std::string inputStream, bool isPipeReader)
-{
+Reader* Reader::createReader(std::string inputStream, bool isPipeReader) {
     if (isPipeReader)
         return new PipeReader();
 
@@ -37,14 +36,12 @@ Reader* Reader::createReader(std::string inputStream, bool isPipeReader)
 
 ConsoleReader::ConsoleReader() {}
 
-std::string ConsoleReader::readInput() const
-{
+std::string ConsoleReader::readInput() const {
     std::string input;
     char c;
 
     while (std::cin.get(c)) {
-        if (std::cin.eof()||c == 26) 
-        { 
+        if (std::cin.eof() || c == 26) {
             std::cin.clear();
             break;
         }
@@ -55,10 +52,9 @@ std::string ConsoleReader::readInput() const
 }
 
 
-FileReader::FileReader(std::string fileName):fileName(fileName) {}
+FileReader::FileReader(std::string fileName) :fileName(fileName) {}
 
-std::string FileReader::readInput() const
-{
+std::string FileReader::readInput() const {
     std::fstream file(fileName);
     if (!file.is_open())
         throw FileNotFoundException(fileName);
@@ -71,17 +67,15 @@ std::string FileReader::readInput() const
 }
 
 
-StringReader::StringReader(std::string input):input(input) {}
+StringReader::StringReader(std::string input) :input(input) {}
 
-std::string StringReader::readInput() const
-{
+std::string StringReader::readInput() const {
     return input.substr(1, input.size() - 2);
 }
 
 
 PipeReader::PipeReader() {}
 
-std::string PipeReader::readInput() const
-{
+std::string PipeReader::readInput() const {
     return CLI::getInstance().getPipeIO();
 }

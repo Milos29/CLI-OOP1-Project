@@ -4,144 +4,92 @@
 #include "Tokenizer.h"
 #include "Utility.h"
 
-
 #include <iostream>
-#include<fstream>
 
+std::string CLI::readLine() const {
+    std::string line;
+    char c;
 
-std::string CLI::readLine() const
-{
-	std::string line = "";
-	int i = 0;
+    while (true) {
+        if (!std::cin.get(c) || c == '\n' || c == 26) {
+            std::cin.clear();
+            break;
+        }
 
-	while (true)
-	{
-		char c;
-		std::cin.get(c);
+        if (line.size() < MAX_LINE_LENGTH) {
+            line += c;
+        }
+    }
 
-		if (c - 0 < 0)
-		{
-			std::cin.clear();
-			continue;
-		}
-
-		if (std::cin.eof() || c == '\n' || c == 26)
-		{
-			std::cin.clear();
-			break;
-		}
-
-		if (i < MAX_LINE_LENGTH)
-		{
-			line += c;
-			i++;
-		}
-	}
-
-	return line;
+    return line;
 }
 
-CLI& CLI::getInstance()
-{
-	static CLI cli;
-	return cli;
+CLI& CLI::getInstance() {
+    static CLI cli;
+    return cli;
 }
 
-void CLI::setReadyPrompt(const std::string& readyPrompt)
-{
-	this->readyPrompt = readyPrompt;
+void CLI::setReadyPrompt(const std::string& readyPrompt) {
+    this->readyPrompt = readyPrompt;
 }
 
-void CLI::setPipeIO(const std::string& input)
-{
-	pipeIO = input;
+void CLI::setPipeIO(const std::string& input) {
+    pipeIO = input;
 }
 
-std::string CLI::getPipeIO()
-{
-	return pipeIO;
+std::string CLI::getPipeIO() const {
+    return pipeIO;
 }
 
-void CLI::run() const
-{
-	while (1)
-	{
-		std::cout << readyPrompt << " ";
+void CLI::run() const {
+    while (true) {
+        std::cout << readyPrompt << " ";
 
-		std::string commandText = readLine();
+        std::string commandText = readLine();
+        if (commandText == "exit")
+            break;
 
-		runOneCommand(commandText);
-	}
+        runOneCommand(commandText);
+    }
 }
 
-void CLI::runOneCommand(const std::string& commandText) const
-{
-	if (commandText == "exit")
-		return;
+std::string CLI::executeCommandLine(const std::string& commandText) const {
+    if (commandText == "exit")
+        return "";
 
-	std::vector<Command*>commands;
+    std::vector<Command*> commands;
+    std::string errors;
 
-	try
-	{
-		std::vector<std::vector<std::string>> tokens = Tokenizer::tokenize(commandText);
-		std::vector<std::vector<Tokenizer::TokenType>> vvt = Tokenizer::checkSyntax(tokens);
+    try {
+        std::vector<std::vector<std::string>> tokens = Tokenizer::tokenize(commandText);
+        std::vector<std::vector<Tokenizer::TokenType>> vvt = Tokenizer::checkSyntax(tokens);
 
-		commands.resize(tokens.size(), nullptr);
+        commands.resize(tokens.size(), nullptr);
 
-		for (int i = 0; i < tokens.size(); i++)
-			commands[i] = Command::createCommand(tokens[i], vvt[i], i != 0, i != tokens.size() - 1);
+        for (size_t i = 0; i < tokens.size(); i++)
+            commands[i] = Command::createCommand(tokens[i], vvt[i], i != 0, i != tokens.size() - 1);
 
-		for (int i = 0; i < commands.size(); i++)
-			commands[i] ? commands[i]->proccessCommand() : throw std::exception();
-	}
+        for (size_t i = 0; i < commands.size(); i++)
+            commands[i] ? commands[i]->proccessCommand() : throw std::exception();
+    }
+    catch (const MyException& e) {
+        errors += e.what();
+        errors.push_back('\n');
+    }
+    catch (...) {
+        errors += "Unknown error.\n";
+    }
 
-	catch (const MyException& e)
-	{
-		std::cout << e.what() << "\n";
-	}
-
-	catch (...)
-	{
-		std::cout << "Unknown error.\n";
-	}
-
-	Utility::deleteCommands(commands);
+    Utility::deleteCommands(commands);
+    return errors;
 }
 
-std::string CLI::runOneCommandAndGetErrors(const std::string& commandText) const
-{
-	if (commandText == "exit")
-		return "";
+void CLI::runOneCommand(const std::string& commandText) const {
+    std::string errors = executeCommandLine(commandText);
+    if (!errors.empty())
+        std::cout << errors;
+}
 
-	std::vector<Command*>commands;
-	std::string errors = "";
-
-	try
-	{
-		std::vector<std::vector<std::string>> tokens = Tokenizer::tokenize(commandText);
-		std::vector<std::vector<Tokenizer::TokenType>> vvt = Tokenizer::checkSyntax(tokens);
-
-		commands.resize(tokens.size(), nullptr);
-
-		for (int i = 0; i < tokens.size(); i++)
-			commands[i] = Command::createCommand(tokens[i], vvt[i], i != 0, i != tokens.size() - 1);
-
-		for (int i = 0; i < commands.size(); i++)
-			commands[i] ? commands[i]->proccessCommand() : throw std::exception();
-	}
-
-	catch (const MyException& e)
-	{
-		errors += e.what();
-		errors.push_back('\n');
-	}
-
-	catch (...)
-	{
-		errors += "Unknown error.\n";
-	}
-
-	Utility::deleteCommands(commands);
-
-	return errors;
+std::string CLI::runOneCommandAndGetErrors(const std::string& commandText) const {
+    return executeCommandLine(commandText);
 }

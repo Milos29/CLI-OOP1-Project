@@ -7,124 +7,124 @@
 
 
 // Exception class for handling all expected exceptions
-class MyException:public std::exception
+class MyException :public std::exception
 {
 public:
-	MyException(std::string msg);
-	virtual ~MyException();
-	const char* what()const noexcept override;
+    MyException(std::string msg);
+    virtual ~MyException();
+    const char* what()const noexcept override;
 
 protected:
-	virtual std::string setMessage(std::string message) const = 0;
+    virtual std::string setMessage(std::string message) const = 0;
 };
 
 
 class NoCommandException :public MyException
 {
 public:
-	NoCommandException(std::string msg);
+    NoCommandException(std::string msg);
 
 protected:
-	virtual std::string setMessage(std::string message) const override;
+    virtual std::string setMessage(std::string message) const override;
 };
 
 
 class FileNotFoundException :public MyException
 {
 public:
-	FileNotFoundException(std::string msg);
+    FileNotFoundException(std::string msg);
 
 protected:
-	virtual std::string setMessage(std::string message) const override;
+    virtual std::string setMessage(std::string message) const override;
 };
 
 class FileCantBeDeletedException :public MyException
 {
 public:
-	FileCantBeDeletedException(std::string msg);
+    FileCantBeDeletedException(std::string msg);
 
 protected:
-	virtual std::string setMessage(std::string message) const override;
+    virtual std::string setMessage(std::string message) const override;
 };
 
 
 class FileAlreadyExistsException :public MyException
 {
 public:
-	FileAlreadyExistsException(std::string msg);
+    FileAlreadyExistsException(std::string msg);
 
 protected:
-	virtual std::string setMessage(std::string message) const override;
+    virtual std::string setMessage(std::string message) const override;
 };
 
 
 class InvalidArgumentException :public MyException
 {
 public:
-	InvalidArgumentException(std::string msg = "");
+    InvalidArgumentException(std::string msg = "");
 
 protected:
-	virtual std::string setMessage(std::string message) const override;
+    virtual std::string setMessage(std::string message) const override;
 };
 
 
 class IncompleteQuotationException :public MyException
 {
 public:
-	IncompleteQuotationException(std::string msg = "");
+    IncompleteQuotationException(std::string msg = "");
 
 protected:
-	virtual std::string setMessage(std::string message) const override;
+    virtual std::string setMessage(std::string message) const override;
 };
 
 
 class NoInputException :public MyException
 {
 public:
-	NoInputException(std::string msg = "");
+    NoInputException(std::string msg = "");
 
 protected:
-	virtual std::string setMessage(std::string message) const override;
+    virtual std::string setMessage(std::string message) const override;
 };
 
 
 class IStreamRedirectionException :public MyException
 {
 public:
-	IStreamRedirectionException(std::string msg = "");
+    IStreamRedirectionException(std::string msg = "");
 
 protected:
-	virtual std::string setMessage(std::string message) const override;
+    virtual std::string setMessage(std::string message) const override;
 };
 
 
 class OStreamRedirectionException :public MyException
 {
 public:
-	OStreamRedirectionException(std::string msg = "");
+    OStreamRedirectionException(std::string msg = "");
 
 protected:
-	virtual std::string setMessage(std::string message) const override;
+    virtual std::string setMessage(std::string message) const override;
 };
 
 
-class CommandPipePositionException:public MyException
+class CommandPipePositionException :public MyException
 {
 public:
-	CommandPipePositionException(std::string msg = "");
+    CommandPipePositionException(std::string msg = "");
 
 protected:
-	virtual std::string setMessage(std::string message) const override;
+    virtual std::string setMessage(std::string message) const override;
 };
 
 
 class TrCommandException :public MyException
 {
 public:
-	TrCommandException(std::string msg = "");
+    TrCommandException(std::string msg = "");
 
 protected:
-	virtual std::string setMessage(std::string message) const override;
+    virtual std::string setMessage(std::string message) const override;
 };
 
 

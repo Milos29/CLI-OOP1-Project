@@ -1,12 +1,12 @@
-cmake_minimum_required(VERSION 3.29)
-project(cli)
+cmake_minimum_required(VERSION 3.16)
+project(cli LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include_directories(.)
 
 add_executable(cli
-    Assertions.h
     CLI.cpp
     CLI.h
     Command.cpp
@@ -23,4 +23,5 @@ add_executable(cli
     Utility.h
     Writer.cpp
     Writer.h
-    main.cpp)
+    main.cpp
+)
