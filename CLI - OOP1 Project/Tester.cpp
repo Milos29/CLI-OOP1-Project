@@ -110,8 +110,7 @@ void Tester::setTests() {
         // Regression tests for recently fixed bugs (tr < file, batch > / |, trailing >)
         { "echo \"apple\" > test2.txt", "" },
         { "tr \"a\" \"A\" < test2.txt", "Apple" },
-        { "echo \"badcmd\" > batch.txt", "" },
-        { "echo \"echo ok\" >> batch.txt", "" },
+        { "echo > batch.txt", "", false, true, "badcmd\nprompt \"$>\"" },
         { "batch batch.txt > test1.txt", "badcmd is not recognized as an internal or external command.", false, false, "", "test1.txt" },
         { "batch batch.txt | wc -w", "10" },
         { "echo \"invalid command\" > batch.txt", "" },
