@@ -1,7 +1,9 @@
 # CLI - OOP1 Project
 
 ## Overview
-A command-line interpreter supporting interactive input, batch script execution, piping, and stream redirection.
+A command-line interpreter developed as part of the Object-Oriented Programming 1 (OOP1) course.
+
+The interpreter supports interactive command execution, batch script execution, piping, and input/output stream redirection.
 
 ## Build & Run
 Requires a C++14 compiler and CMake 3.16+.
